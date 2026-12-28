@@ -1,0 +1,144 @@
+/* Everything sits at the bottom, in reach of a thumb. */
+.a-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* Clear of the prototype switcher in the top right corner. */
+  padding-top: 3.5rem;
+  padding-bottom: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Fades in, and ignores taps meanwhile: a double tap can't hit the next screen. */
+  animation: a-appear 450ms ease-out;
+}
+
+@keyframes a-appear {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
+  99% {
+    pointer-events: none;
+  }
+}
+
+.a-screen button {
+  min-height: 3.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.a-screen button:active {
+  background: var(--color-border);
+}
+
+.a-screen button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.a-screen small {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.a-saved {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.a-screen .a-timer {
+  min-height: 4.5rem;
+  background: var(--color-surface);
+  font-size: 1.625rem;
+}
+
+.a-screen .a-match {
+  border-color: var(--color-text-muted);
+}
+
+.a-empty {
+  grid-column: 1 / -1;
+  margin: 0 var(--space-4) var(--space-3);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Stays put while a long list scrolls behind it. */
+.a-dial {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-4) 0;
+  background: var(--color-bg);
+}
+
+.a-set {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.a-value {
+  flex: 1;
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.a-screen .a-step {
+  width: 4.5rem;
+  min-height: 4.5rem;
+  border-radius: 50%;
+  font-size: 2rem;
+  touch-action: none;
+}
+
+.a-screen .a-step[aria-disabled='true'] {
+  opacity: 0.35;
+}
+
+.a-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2);
+}
+
+.a-screen .a-quiet {
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+
+.a-screen .a-start {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-size: 1.25rem;
+}
+
+.a-left {
+  margin: auto 0;
+  color: var(--color-text-muted);
+  font-size: min(26vw, 8rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+}
+
+.a-zero {
+  opacity: 0.6;
+}
+
+.a-screen .a-stop {
+  min-height: 5rem;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+}

@@ -1,0 +1,17 @@
+const paths = {
+  play: 'M8 5v14l11-7z',
+  pause: 'M7 5h4v14H7zM13 5h4v14h-4z',
+  close: 'M6 7.4 7.4 6 12 10.6 16.6 6 18 7.4 13.4 12l4.6 4.6-1.4 1.4-4.6-4.6L7.4 18 6 16.6 10.6 12z',
+  add: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',
+  reset:
+    'M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z',
+  back: 'M9 5h12v14H9l-6-7zm1 2-4.3 5 4.3 5h9V7zm2.4 2L15 11.6 17.6 9 19 10.4 16.4 13 19 15.6 17.6 17 15 14.4 12.4 17 11 15.6 13.6 13 11 10.4z',
+};
+
+export function Icon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+      <path d={paths[name]} />
+    </svg>
+  );
+}
