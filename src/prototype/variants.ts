@@ -5,6 +5,8 @@ import { Page as PageB } from './b/Page';
 import modelB from './b/model.ts?raw';
 import { Page as PageC } from './c/Page';
 import modelC from './c/model.ts?raw';
+import { Page as PageD } from './d/Page';
+import modelD from './d/model.ts?raw';
 
 export type Variant = {
   letter: string; // never reused, even after a variant is dropped
@@ -38,5 +40,13 @@ export const variants: Variant[] = [
       'Nothing to save: four fixed rows offer the times you use most, learned from what you have run.',
     Page: PageC,
     modelSource: modelC,
+  },
+  {
+    letter: 'D',
+    name: 'Plain list',
+    summary:
+      'One row per timer with delete and play/stop. The running row turns green; Add another opens a sheet with wheels.',
+    Page: PageD,
+    modelSource: modelD,
   },
 ];
