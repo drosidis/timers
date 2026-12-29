@@ -1,11 +1,12 @@
-import { DOUBLE_TAP_MS, NOTE_WITHIN_MS, REMOVE_AFTER_MS } from './limits';
+import { defaultSound, loudness } from '../sounds';
+import { DOUBLE_TAP_MS, REMOVE_AFTER_MS, SOUND_WITHIN_MS } from './limits';
 import type { ActiveTimer, SavedTimer } from './model';
 
 /** What a new install starts with. */
 export const defaultTimers: SavedTimer[] = [
-  { id: 'default-2', name: '', seconds: 120 },
-  { id: 'default-5', name: '', seconds: 300 },
-  { id: 'default-10', name: '', seconds: 600 },
+  { id: 'default-2', name: '', seconds: 120, soundId: defaultSound.id },
+  { id: 'default-5', name: '', seconds: 300, soundId: defaultSound.id },
+  { id: 'default-10', name: '', seconds: 600, soundId: defaultSound.id },
 ];
 
 /** Shortest first; the same time by name, unnamed first. */
@@ -16,18 +17,25 @@ export function sortSaved(timers: SavedTimer[]): SavedTimer[] {
 }
 
 function run(timer: ActiveTimer, ms: number, now: number): ActiveTimer {
-  const { id, name, seconds } = timer;
-  return { id, name, seconds, status: 'running', endAt: now + ms };
+  const { id, name, seconds, soundId } = timer;
+  return { id, name, seconds, soundId, status: 'running', endAt: now + ms };
 }
 
 function hold(timer: ActiveTimer, remainingMs: number): ActiveTimer {
-  const { id, name, seconds } = timer;
-  return { id, name, seconds, status: 'paused', remainingMs };
+  const { id, name, seconds, soundId } = timer;
+  return { id, name, seconds, soundId, status: 'paused', remainingMs };
 }
 
 export function start(saved: SavedTimer, id: string, now: number): ActiveTimer {
-  const { name, seconds } = saved;
-  return { id, name, seconds, status: 'running', endAt: now + seconds * 1000 };
+  const { name, seconds, soundId } = saved;
+  return {
+    id,
+    name,
+    seconds,
+    soundId,
+    status: 'running',
+    endAt: now + seconds * 1000,
+  };
 }
 
 // Each of these returns the timer unchanged when its status doesn't allow the action.
@@ -64,14 +72,15 @@ export function timeLeft(timer: ActiveTimer, now: number): number {
 
 /**
  * Brings the timers up to date: ends those past zero and drops those that ended
- * long ago. Returns the same array when nothing changed.
+ * long ago. Returns the same array when nothing changed, and the timer whose sound
+ * is to be played, if any: the loudest of those that just ended.
  */
 export function advance(
   timers: ActiveTimer[],
   now: number,
-): { timers: ActiveTimer[]; playNote: boolean } {
+): { timers: ActiveTimer[]; toSound?: ActiveTimer } {
   let changed = false;
-  let playNote = false;
+  let toSound: ActiveTimer | undefined;
   const next: ActiveTimer[] = [];
   for (const timer of timers) {
     if (timer.status === 'paused' || timer.endAt > now) {
@@ -83,13 +92,17 @@ export function advance(
       changed = true;
     } else if (timer.status === 'running') {
       changed = true;
-      playNote ||= late <= NOTE_WITHIN_MS;
+      if (
+        late <= SOUND_WITHIN_MS &&
+        (!toSound || loudness(timer.soundId) > loudness(toSound.soundId))
+      )
+        toSound = timer;
       next.push({ ...timer, status: 'done' });
     } else {
       next.push(timer);
     }
   }
-  return { timers: changed ? next : timers, playNote };
+  return { timers: changed ? next : timers, toSound };
 }
 
 /** False when the clock was set back, so that it can't block the next tap. */

@@ -63,6 +63,24 @@ test.each(['paper', '"neon"', 'null', '["paper"]', '{"id":"paper"}'])(
   },
 );
 
+test('timers without a known sound are kept, with the default one', () => {
+  const old = { id: 'a', name: 'Tea', seconds: 60 };
+  const stored = [
+    old,
+    { ...old, soundId: 'gone' },
+    { ...old, soundId: 'bell' },
+  ];
+  localStorage.setItem('timers:saved', JSON.stringify(stored));
+  expect(loadSaved()).toEqual([
+    { ...old, soundId: 'note' },
+    { ...old, soundId: 'note' },
+    { ...old, soundId: 'bell' },
+  ]);
+  const running = { ...old, status: 'running', endAt: 5 };
+  localStorage.setItem('timers:active', JSON.stringify([running]));
+  expect(loadActive()).toEqual([{ ...running, soundId: 'note' }]);
+});
+
 test('storage that throws is ignored', () => {
   const blocked = () => {
     throw new DOMException('blocked', 'SecurityError');
@@ -78,7 +96,7 @@ test('storage that throws is ignored', () => {
 });
 
 test('running, paused and ended timers come back after a reload', () => {
-  const base = { name: '', seconds: 60 };
+  const base = { name: '', seconds: 60, soundId: 'bowl' as const };
   const timers: ActiveTimer[] = [
     { ...base, id: 'running', status: 'running', endAt: 90_000 },
     { ...base, id: 'paused', status: 'paused', remainingMs: 5000 },
@@ -87,12 +105,12 @@ test('running, paused and ended timers come back after a reload', () => {
   ];
   storeActive(timers);
   expect(loadActive()).toEqual(timers);
-  const { timers: after, playNote } = advance(loadActive(), 60_000);
+  const { timers: after, toSound } = advance(loadActive(), 60_000);
   expect(after.map((t) => `${t.id} ${t.status}`)).toEqual([
     'running running',
     'paused paused',
     'ended done',
     'done done',
   ]);
-  expect(playNote).toBe(false);
+  expect(toSound).toBeUndefined();
 });

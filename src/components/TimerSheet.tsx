@@ -3,6 +3,7 @@ import { MAX_NAME_LENGTH } from '../timers/limits';
 import { digitsToSeconds, secondsToDigits } from '../timers/time';
 import type { Draft } from '../useTimers';
 import { Keypad } from './Keypad';
+import { SoundPicker } from './SoundPicker';
 import './TimerSheet.css';
 
 type Props = {
@@ -19,6 +20,7 @@ export function TimerSheet({ draft, onSave, onDelete, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   const [name, setName] = useState(draft.name);
+  const [soundId, setSoundId] = useState(draft.soundId);
   const [digits, setDigits] = useState(() => secondsToDigits(draft.seconds));
   // When editing, the first digit typed replaces the old time instead of extending it.
   const [replace, setReplace] = useState(id !== undefined);
@@ -52,7 +54,7 @@ export function TimerSheet({ draft, onSave, onDelete, onClose }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!seconds) return;
-          onSave({ id, name: name.trim(), seconds });
+          onSave({ id, name: name.trim(), seconds, soundId });
           close();
         }}
       >
@@ -66,6 +68,7 @@ export function TimerSheet({ draft, onSave, onDelete, onClose }: Props) {
           </button>
         </div>
         <input
+          className="name"
           value={name}
           maxLength={MAX_NAME_LENGTH}
           placeholder="Name (optional)"
@@ -73,6 +76,7 @@ export function TimerSheet({ draft, onSave, onDelete, onClose }: Props) {
           autoComplete="off"
           onChange={(e) => setName(e.target.value)}
         />
+        <SoundPicker soundId={soundId} onChoose={setSoundId} />
         <Keypad
           digits={digits}
           replace={replace}

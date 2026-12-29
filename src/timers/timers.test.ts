@@ -15,7 +15,7 @@ import {
 
 const NOW = 1_000_000;
 const HOUR = 60 * 60 * 1000;
-const tea: SavedTimer = { id: 's', name: 'Tea', seconds: 60 };
+const tea: SavedTimer = { id: 's', name: 'Tea', seconds: 60, soundId: 'bell' };
 const running = start(tea, 'a', NOW);
 const ending = (id: string, endAt: number) =>
   ({ ...running, id, endAt }) as ActiveTimer;
@@ -26,6 +26,7 @@ describe('actions', () => {
       id: 'a',
       name: 'Tea',
       seconds: 60,
+      soundId: 'bell',
       status: 'running',
       endAt: NOW + 60_000,
     });
@@ -37,6 +38,7 @@ describe('actions', () => {
       id: 'a',
       name: 'Tea',
       seconds: 60,
+      soundId: 'bell',
       status: 'paused',
       remainingMs: 40_000,
     });
@@ -84,30 +86,37 @@ describe('advance', () => {
     const timers = [running, pause(running, NOW)];
     const result = advance(timers, NOW + 59_999);
     expect(result.timers).toBe(timers);
-    expect(result.playNote).toBe(false);
+    expect(result.toSound).toBeUndefined();
   });
 
-  test('ends a timer at zero, with a note only the first time', () => {
+  test('ends a timer at zero, with a sound only the first time', () => {
     const first = advance([running], NOW + 60_000);
     expect(first.timers).toEqual([{ ...running, status: 'done' }]);
-    expect(first.playNote).toBe(true);
+    expect(first.toSound?.id).toBe('a');
     const second = advance(first.timers, NOW + 60_200);
     expect(second.timers).toBe(first.timers);
-    expect(second.playNote).toBe(false);
+    expect(second.toSound).toBeUndefined();
   });
 
-  test('plays the note up to 5 seconds late, and not later', () => {
-    expect(advance([ending('a', NOW)], NOW + 5000).playNote).toBe(true);
+  test('plays the sound up to 5 seconds late, and not later', () => {
+    expect(advance([ending('a', NOW)], NOW + 5000).toSound?.id).toBe('a');
     const late = advance([ending('a', NOW)], NOW + 5001);
-    expect(late.playNote).toBe(false);
+    expect(late.toSound).toBeUndefined();
     expect(late.timers[0]!.status).toBe('done');
   });
 
-  test('one timer ending in time is enough for the note', () => {
+  test('only a timer that ended in time gives its sound', () => {
     const timers = [ending('a', NOW - 20_000), ending('b', NOW)];
     const result = advance(timers, NOW);
-    expect(result.playNote).toBe(true);
+    expect(result.toSound?.id).toBe('b');
     expect(result.timers.map((t) => t.status)).toEqual(['done', 'done']);
+  });
+
+  test('the loudest sound wins when timers end together', () => {
+    const quiet = { ...ending('quiet', NOW), soundId: 'note' as const };
+    const loud = { ...ending('loud', NOW), soundId: 'alarm' as const };
+    expect(advance([quiet, loud], NOW).toSound?.id).toBe('loud');
+    expect(advance([loud, quiet], NOW).toSound?.id).toBe('loud');
   });
 
   test('removes timers 1 hour after zero, also if they were still running', () => {
@@ -116,13 +125,18 @@ describe('advance', () => {
     expect(advance(done, NOW + HOUR).timers).toEqual([]);
     expect(advance([ending('a', NOW)], NOW + HOUR)).toEqual({
       timers: [],
-      playNote: false,
+      toSound: undefined,
     });
   });
 });
 
 test('saved timers go by time, then name, unnamed first', () => {
-  const timer = (name: string, seconds: number) => ({ id: '', name, seconds });
+  const timer = (name: string, seconds: number) => ({
+    id: '',
+    name,
+    seconds,
+    soundId: 'note' as const,
+  });
   const sorted = sortSaved([
     timer('Tea', 300),
     timer('', 600),
