@@ -17,15 +17,36 @@ input {
   color: inherit;
 }
 
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .shell {
   max-width: 30rem;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-4);
 }
 
 .shell h1 {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   font-size: 1.25rem;
   font-weight: 500;
 }

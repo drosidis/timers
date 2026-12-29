@@ -2,13 +2,17 @@
 
 Quiet count-down timers for the browser: dark, offline, and installable on an Android phone.
 
-**Use it:** https://www.drosidis.com/timers/ (work in progress: the timers themselves aren't built yet)
+**Use it:** https://www.drosidis.com/timers/
+
+Save the times you use, start one with a single tap, and hear one short, quiet note at zero. Several timers can run at once, and they survive closing or reloading the app. Everything stays on the device.
+
+Keep the app open while a timer runs; it keeps the screen on. If you lock the phone or switch apps, the sound may be late or missing. How loud it is follows the phone's media volume.
 
 ## Why this project exists
 
-I wanted a timer app for myself, and a small, real project to learn from. You are welcome to use it too.
+I wanted a timer app for myself, and a small, real project to learn from. I use it myself, and you are welcome to use it too.
 
-It is also an experiment: **how good is the code if Claude writes it and no human reviews it?** I deliberately skip code review here, which I wouldn't do on a production or team project. I want to see how fast this way of working is, and what quality comes out of it.
+It is also an experiment: **how good is the code if Claude writes it and no human reviews it?** I deliberately skip human code review here, which I wouldn't do on a production or team project. I want to see how fast this way of working is, and what quality comes out of it.
 
 I am also using the project to:
 
