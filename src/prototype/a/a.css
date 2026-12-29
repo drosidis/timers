@@ -22,7 +22,7 @@
 
 /* Thinner than the timer sheet's: the page behind is the preview. */
 .sheet.a-sheet::backdrop {
-  background: color-mix(in srgb, var(--color-bg) 20%, transparent);
+  background: rgb(0 0 0 / 0.2);
 }
 
 .a-sheet .sheet-head strong {

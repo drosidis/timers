@@ -29,10 +29,16 @@ export function Page() {
     style.setProperty('--color-bg', theme.bg);
     style.setProperty('--color-text', theme.text);
     style.setProperty('--color-accent', theme.accent);
+    style.setProperty('color-scheme', theme.scheme);
+    // The phone's status bar.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+    meta?.setAttribute('content', theme.bg);
     return () => {
       style.removeProperty('--color-bg');
       style.removeProperty('--color-text');
       style.removeProperty('--color-accent');
+      style.removeProperty('color-scheme');
+      meta?.setAttribute('content', '#000000');
     };
   }, [theme]);
 

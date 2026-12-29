@@ -19,7 +19,7 @@ export const variants: Variant[] = [
     letter: 'A',
     name: 'Theme sheet',
     summary:
-      'The gear opens the app’s own bottom sheet with five themes. A tap recolours the page behind it at once.',
+      'The gear opens the app’s own bottom sheet with two dark and two light themes. A tap recolours the page behind it at once.',
     Page: PageA,
     modelSource: modelA,
   },

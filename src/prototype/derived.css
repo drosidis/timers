@@ -10,5 +10,5 @@
   --color-surface: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
   --color-sheet: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
   --color-accent-fill: color-mix(in srgb, var(--color-accent) 28%, var(--color-bg));
-  --color-backdrop: color-mix(in srgb, var(--color-bg) 75%, transparent);
+  --color-backdrop: rgb(0 0 0 / 0.75);
 }

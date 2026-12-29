@@ -1,13 +1,12 @@
 import type { ActiveTimer, SavedTimer } from '../../timers/model';
 import type { Theme, ThemeId } from './model';
 
-/** The first one is the default: today's colours. */
+/** The first one is the default: today's dim and warm colours, for the night. */
 export const themes: Theme[] = [
-  { id: 'ember', name: 'Ember', bg: '#000000', text: '#b8a48f', accent: '#b9793f' },
-  { id: 'moss', name: 'Moss', bg: '#000000', text: '#9dad94', accent: '#6f9a5c' },
-  { id: 'dusk', name: 'Dusk', bg: '#0b0810', text: '#b0a3b8', accent: '#9a78a8' },
-  { id: 'ash', name: 'Ash', bg: '#000000', text: '#a8a5a0', accent: '#8f8a82' },
-  { id: 'darkroom', name: 'Darkroom', bg: '#000000', text: '#dc7d6c', accent: '#b8402f' },
+  { id: 'ember', name: 'Ember', scheme: 'dark', bg: '#000000', text: '#b8a48f', accent: '#b9793f' },
+  { id: 'midnight', name: 'Midnight', scheme: 'dark', bg: '#10151c', text: '#d3dae2', accent: '#7fb2dc' },
+  { id: 'paper', name: 'Paper', scheme: 'light', bg: '#f7f0e3', text: '#3a2d21', accent: '#a04e1a' },
+  { id: 'daylight', name: 'Daylight', scheme: 'light', bg: '#fbfcfd', text: '#1d2830', accent: '#12708a' },
 ];
 
 /** As if read from `timers:theme`. */
