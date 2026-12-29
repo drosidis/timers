@@ -1,0 +1,101 @@
+.a-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.a-header h1 {
+  margin: 0;
+}
+
+.a-header button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  /* Lines the glyph up with the edge of the rows. */
+  margin-right: calc(-1 * var(--space-2));
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+}
+
+/* Thinner than the timer sheet's: the page behind is the preview. */
+.sheet.a-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 20%, transparent);
+}
+
+.a-sheet .sheet-head strong {
+  padding-left: var(--space-1);
+}
+
+.a-themes {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+/* Each row is drawn in its own theme's colours. */
+.a-theme {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.a-theme:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.a-theme:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* The real radio covers the row, unseen; the dot shows its state. */
+.a-sheet .a-theme input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.a-dot {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.a-theme input:checked + .a-dot {
+  border: 0.3125rem solid var(--color-accent);
+}
+
+.a-name {
+  flex: 1;
+}
+
+.a-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.25rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.a-sample svg {
+  color: var(--color-accent);
+}

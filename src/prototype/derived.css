@@ -1,0 +1,14 @@
+/*
+ * Three core colours, --color-bg, --color-text and --color-accent; the rest is mixed from them.
+ * Set the three on <html> to theme the page, or on any element with the class
+ * "themed" to theme only that element (e.g. a preview).
+ */
+:root:root,
+.themed {
+  --color-text-muted: color-mix(in srgb, var(--color-text) 70%, var(--color-bg));
+  --color-border: color-mix(in srgb, var(--color-text) 22%, var(--color-bg));
+  --color-surface: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
+  --color-sheet: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+  --color-accent-fill: color-mix(in srgb, var(--color-accent) 28%, var(--color-bg));
+  --color-backdrop: color-mix(in srgb, var(--color-bg) 75%, transparent);
+}

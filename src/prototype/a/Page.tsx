@@ -1,0 +1,152 @@
+import { useEffect, useLayoutEffect, useState } from 'react';
+import '../../App.css';
+import { ActiveRow } from '../../components/ActiveRow';
+import { Icon } from '../../components/Icon';
+import { SavedRow } from '../../components/SavedRow';
+import type { ActiveTimer } from '../../timers/model';
+import {
+  advance,
+  pause,
+  remove,
+  repeat,
+  reset,
+  resume,
+  start,
+} from '../../timers/timers';
+import './a.css';
+import { activeTimers, savedTimers, storedTheme, themes } from './mock';
+import { ThemeSheet } from './ThemeSheet';
+
+export function Page() {
+  const [now, setNow] = useState(() => Date.now());
+  const [active, setActive] = useState(() => activeTimers(Date.now()));
+  const [themeId, setThemeId] = useState(storedTheme);
+  const [choosing, setChoosing] = useState(false);
+  const theme = themes.find((t) => t.id === themeId) ?? themes[0];
+
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    style.setProperty('--color-bg', theme.bg);
+    style.setProperty('--color-text', theme.text);
+    style.setProperty('--color-accent', theme.accent);
+    return () => {
+      style.removeProperty('--color-bg');
+      style.removeProperty('--color-text');
+      style.removeProperty('--color-accent');
+    };
+  }, [theme]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      setActive((list) => advance(list, time).timers);
+    }, 200);
+    return () => clearInterval(timer);
+  }, []);
+
+  const change = (
+    id: string,
+    action: (timer: ActiveTimer, now: number) => ActiveTimer,
+  ) => {
+    const time = Date.now();
+    setNow(time);
+    setActive((list) => list.map((t) => (t.id === id ? action(t, time) : t)));
+  };
+
+  return (
+    <main className="shell">
+      <header className="a-header">
+        <h1>Timers</h1>
+        <button aria-label="Settings" onClick={() => setChoosing(true)}>
+          <SettingsIcon />
+        </button>
+      </header>
+
+      {active.length > 0 && (
+        <ul className="rows active-rows" aria-label="Active timers">
+          {active.map((timer) => (
+            <ActiveRow
+              key={timer.id}
+              timer={timer}
+              now={now}
+              onPause={() => change(timer.id, pause)}
+              onResume={() => change(timer.id, resume)}
+              onReset={() => change(timer.id, reset)}
+              onRepeat={() => change(timer.id, repeat)}
+              onDismiss={() => setActive((list) => remove(list, timer.id))}
+            />
+          ))}
+        </ul>
+      )}
+
+      {active.length > 0 && <h2>Saved</h2>}
+      <ul className="rows" aria-label="Saved timers">
+        {savedTimers.map((timer) => (
+          <SavedRow
+            key={timer.id}
+            timer={timer}
+            onStart={() => {
+              const time = Date.now();
+              setNow(time);
+              setActive((list) => [
+                start(timer, `${timer.id}-${time}`, time),
+                ...list,
+              ]);
+              window.scrollTo({ top: 0 });
+            }}
+            onEdit={() => {}}
+          />
+        ))}
+      </ul>
+      <button className="add">
+        <Icon name="add" /> Add timer
+      </button>
+      <p className="warning">
+        Keep this app open. If you lock the phone or switch apps, the sound may
+        be late or missing.
+      </p>
+
+      {choosing && (
+        <ThemeSheet
+          themes={themes}
+          chosen={theme.id}
+          onChoose={setThemeId}
+          onClose={() => setChoosing(false)}
+        />
+      )}
+    </main>
+  );
+}
+
+function SettingsIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+        <rect
+          key={angle}
+          x="10.2"
+          y="2"
+          width="3.6"
+          height="4"
+          rx="0.6"
+          transform={`rotate(${angle} 12 12)`}
+        />
+      ))}
+    </svg>
+  );
+}

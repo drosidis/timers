@@ -1,0 +1,171 @@
+.b-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+  margin-bottom: var(--space-2);
+}
+
+.shell .b-header h1 {
+  margin: 0;
+}
+
+.b-header-settings {
+  justify-content: flex-start;
+  gap: var(--space-1);
+  /* Lines the arrow up with the content, not its touch target. */
+  margin-left: -0.75rem;
+}
+
+.b-icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--radius-pill);
+}
+
+.b-header:not(.b-header-settings) .b-icon-button {
+  margin-right: -0.75rem;
+  color: var(--color-text-muted);
+}
+
+.b-icon-button:active {
+  background: var(--color-surface);
+}
+
+/* Keeps the last row of themes clear of the prototype switcher. */
+.b-settings {
+  padding-bottom: 4.5rem;
+}
+
+.b-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) 0.75rem;
+}
+
+.b-theme {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.b-theme input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.b-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.b-theme input:checked + .b-thumb {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.b-theme input:focus-visible + .b-thumb {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.b-thumb-active,
+.b-thumb-saved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.35rem;
+}
+
+.b-thumb-active {
+  position: relative;
+  padding: 0.4rem 0.3rem 0.45rem 0.4rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.b-thumb-active::after {
+  content: '';
+  position: absolute;
+  inset: auto 30% 0 0;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+.b-thumb-time {
+  font-size: 1.125rem;
+  font-weight: 300;
+}
+
+.b-thumb-pause {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-fill);
+}
+
+.b-thumb svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.b-thumb-saved {
+  padding: 0.25rem 0.4rem;
+  background: var(--color-surface);
+}
+
+.b-thumb-saved svg {
+  color: var(--color-accent);
+}
+
+.b-theme-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: var(--space-2) 0;
+  font-size: 0.875rem;
+}
+
+.b-radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.b-theme input:checked ~ .b-theme-name .b-radio {
+  border-color: var(--color-accent);
+}
+
+.b-theme input:checked ~ .b-theme-name .b-radio::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
