@@ -58,6 +58,7 @@ beforeEach(() => {
   audioState = 'running';
   notes.mockClear();
   localStorage.clear();
+  history.replaceState(null, '', '/');
 });
 
 afterEach(() => {
@@ -269,6 +270,98 @@ test('fades when left alone, and comes back at a touch but not at zero', () => {
   expect(faded()).toBe(true);
   fireEvent.pointerDown(window);
   expect(faded()).toBe(false);
+});
+
+const atSettings = () =>
+  screen.queryByRole('heading', { name: 'Settings' }) !== null;
+const chosenTheme = () =>
+  screen
+    .getAllByRole<HTMLInputElement>('radio')
+    .filter((radio) => radio.checked)
+    .map((radio) => radio.labels?.[0]?.textContent);
+/** Going back or forward takes a moment, in jsdom as in a browser; jsdom waits on the fake clock. */
+const goThroughHistory = (go: () => void) =>
+  act(async () => {
+    const done = new Promise((resolve) =>
+      window.addEventListener('popstate', resolve, { once: true }),
+    );
+    go();
+    vi.advanceTimersByTime(1);
+    await done;
+  });
+
+test('choosing a theme applies and stores it, and stays on Settings', () => {
+  const root = document.documentElement;
+  open();
+  tap('Settings');
+  expect(screen.getByRole('radiogroup', { name: 'Themes' })).toBeTruthy();
+  expect(chosenTheme()).toEqual(['Ember5:00']);
+  expect(localStorage.getItem('timers:theme')).toBeNull();
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Paper' }));
+  expect(chosenTheme()).toEqual(['Paper5:00']);
+  expect(root.style.getPropertyValue('--color-bg')).toBe('#f7f0e3');
+  expect(root.dataset.scheme).toBe('light');
+  expect(localStorage.getItem('timers:theme')).toBe('"paper"');
+  expect(atSettings()).toBe(true);
+});
+
+test('the back arrow and the browser both go back to the timers', async () => {
+  open();
+  const entries = history.length;
+  const doubleTapArrow = () => {
+    tap('Back to timers');
+    tap('Back to timers');
+  };
+  for (const back of [doubleTapArrow, () => history.back()]) {
+    tap('Settings');
+    expect(atSettings()).toBe(true);
+    expect(location.hash).toBe('#settings');
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Back to timers' }),
+    );
+    await goThroughHistory(back);
+    expect(atSettings()).toBe(false);
+    expect(location.hash).toBe('');
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Settings' }),
+    );
+  }
+  // Settings only ever took the one entry after the timers.
+  expect(history.length).toBe(entries + 1);
+});
+
+test('Settings reached with Forward closes the sheet for good', async () => {
+  open();
+  tap('Settings');
+  await goThroughHistory(() => tap('Back to timers'));
+  tap('Add timer');
+  await goThroughHistory(() => history.forward());
+  expect(atSettings()).toBe(true);
+  await goThroughHistory(() => tap('Back to timers'));
+  expect(atSettings()).toBe(false);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('Settings opened by its address leads to the timers', () => {
+  history.replaceState(null, '', '/#settings');
+  const entries = history.length;
+  open();
+  expect(atSettings()).toBe(true);
+  tap('Back to timers');
+  expect(atSettings()).toBe(false);
+  expect(location.hash).toBe('');
+  expect(history.length).toBe(entries);
+});
+
+test('a timer that ends while Settings is open plays its note', () => {
+  open();
+  tap('Start 2:00');
+  tap('Settings');
+  wait(121_000);
+  expect(atSettings()).toBe(true);
+  expect(notes).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('main').classList.contains('faded')).toBe(true);
 });
 
 test('keeps the screen on only while a timer runs', async () => {

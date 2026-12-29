@@ -25,7 +25,7 @@ Written by `/setup-prototype` and read by `/prototype`: how throwaway prototypes
 
 ## Visual style
 
-- `src/styles/theme.css`: colours, spacing, radius and font as CSS variables. Dark only: true black, dim and warm, no bright white, no blue, no flashes.
+- `src/styles/theme.css`: colours, spacing, radius and font as CSS variables. The rule for colours is under "Themes" in `CLAUDE.md`.
 - `src/styles/global.css`: base styles and `.shell`, the centred column that is the app's shell.
 - `src/App.tsx`: the shell's markup, `<main className="shell">`. Each variant renders its own, since the shell isn't a separate component.
 - `src/main.tsx` imports both stylesheets, so prototypes get them without importing anything.

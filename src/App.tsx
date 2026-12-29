@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { ActiveRow } from './components/ActiveRow';
 import { Icon } from './components/Icon';
 import { SavedRow } from './components/SavedRow';
+import { Settings } from './components/Settings';
 import { TimerSheet } from './components/TimerSheet';
 import { useLeftAlone } from './device/useLeftAlone';
+import { useSettingsPage } from './device/useSettingsPage';
+import { useTheme } from './device/useTheme';
 import { useUnlockSound } from './device/useUnlockSound';
 import { useWakeLock } from './device/useWakeLock';
 import { FADE_AFTER_MS } from './timers/limits';
@@ -14,15 +17,45 @@ export function App() {
   const timers = useTimers();
   const { saved, active, now } = timers;
   const [draft, setDraft] = useState<Draft | null>(null);
+  const { themeId, chooseTheme } = useTheme();
+  const settings = useSettingsPage();
 
   const running = active.some((timer) => timer.status === 'running');
   useWakeLock(running);
   useUnlockSound(running);
   const faded = useLeftAlone(active.length > 0, FADE_AFTER_MS);
+  const shell = faded ? 'shell faded' : 'shell';
+
+  const cog = useRef<HTMLButtonElement>(null);
+  const settingsWereOpen = useRef(settings.isOpen);
+  useEffect(() => {
+    if (settingsWereOpen.current && !settings.isOpen) cog.current?.focus();
+    settingsWereOpen.current = settings.isOpen;
+  }, [settings.isOpen]);
+
+  // The browser's Forward can open Settings over the sheet, which closes it.
+  if (settings.isOpen && draft) setDraft(null);
+
+  if (settings.isOpen) {
+    return (
+      <main className={shell}>
+        <Settings
+          themeId={themeId}
+          onChooseTheme={chooseTheme}
+          onBack={settings.close}
+        />
+      </main>
+    );
+  }
 
   return (
-    <main className={faded ? 'shell faded' : 'shell'}>
-      <h1 className="fades">Timers</h1>
+    <main className={shell}>
+      <header className="header fades">
+        <h1>Timers</h1>
+        <button ref={cog} aria-label="Settings" onClick={settings.open}>
+          <Icon name="settings" />
+        </button>
+      </header>
 
       {active.length > 0 && (
         <ul className="rows active-rows" aria-label="Active timers">

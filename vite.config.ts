@@ -34,5 +34,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'jsdom',
+    // The theme test reads the real CSS; vitest empties it otherwise.
+    css: { include: [/theme\.css/] },
   },
 });

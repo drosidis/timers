@@ -1,3 +1,22 @@
+/* Shared by the timers and Settings */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.header button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  /* Lines the icon up with the edge of the rows. */
+  margin-right: calc(-1 * var(--space-2));
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+}
+
 .shell h2 {
   margin: var(--space-3) 0 var(--space-2);
   font-size: 0.875rem;
