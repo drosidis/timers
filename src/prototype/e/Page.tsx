@@ -9,14 +9,12 @@ import { chime, unlockSound } from './sound';
 import { clock } from './time';
 
 const DIM_AFTER_MS = 12_000;
-const UNDO_MS = 6_000;
 
 export function Page() {
   const [saved, setSaved] = useState<SavedTimer[]>(savedTimers);
   const [active, setActive] = useState<ActiveTimer[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [deleted, setDeleted] = useState<SavedTimer | null>(null);
   const [touchedAt, setTouchedAt] = useState(0);
   const [dim, setDim] = useState(false);
 
@@ -98,12 +96,6 @@ export function Page() {
     return () => clearTimeout(id);
   }, [hasActive, touchedAt]);
 
-  useEffect(() => {
-    if (!deleted) return;
-    const id = setTimeout(() => setDeleted(null), UNDO_MS);
-    return () => clearTimeout(id);
-  }, [deleted]);
-
   function start(seconds: number, name: string) {
     const t = Date.now();
     // A sleepy double tap must not start two timers.
@@ -114,7 +106,6 @@ export function Page() {
       id: `a${nextId.current++}`,
       name,
       seconds,
-      totalMs: seconds * 1000,
       status: 'running',
       endAt: t + seconds * 1000,
     };
@@ -133,19 +124,14 @@ export function Page() {
     setActive((list) => list.map((a) => (a.id === id ? update(a, t) : a)));
   }
 
-  function run(
-    a: ActiveTimer,
-    t: number,
-    ms: number,
-    totalMs: number,
-  ): ActiveTimer {
+  function run(a: ActiveTimer, t: number, ms: number): ActiveTimer {
     const { id, name, seconds } = a;
-    return { id, name, seconds, totalMs, status: 'running', endAt: t + ms };
+    return { id, name, seconds, status: 'running', endAt: t + ms };
   }
 
-  function hold(a: ActiveTimer, ms: number, totalMs: number): ActiveTimer {
+  function hold(a: ActiveTimer, ms: number): ActiveTimer {
     const { id, name, seconds } = a;
-    return { id, name, seconds, totalMs, status: 'paused', remainingMs: ms };
+    return { id, name, seconds, status: 'paused', remainingMs: ms };
   }
 
   function dismiss(id: string) {
@@ -165,14 +151,8 @@ export function Page() {
   }
 
   function remove(id: string) {
-    setDeleted(saved.find((s) => s.id === id) ?? null);
     setSaved((list) => list.filter((s) => s.id !== id));
     setDraft(null);
-  }
-
-  function undo() {
-    if (deleted) setSaved((list) => [...list, deleted]);
-    setDeleted(null);
   }
 
   return (
@@ -195,31 +175,18 @@ export function Page() {
               onPause={() =>
                 change(a.id, (x, t) =>
                   x.status === 'running'
-                    ? hold(x, Math.max(0, x.endAt - t), x.totalMs)
+                    ? hold(x, Math.max(0, x.endAt - t))
                     : x,
                 )
               }
               onResume={() =>
                 change(a.id, (x, t) =>
-                  x.status === 'paused'
-                    ? run(x, t, x.remainingMs, x.totalMs)
-                    : x,
+                  x.status === 'paused' ? run(x, t, x.remainingMs) : x,
                 )
               }
-              onAddMinute={() =>
-                change(a.id, (x, t) =>
-                  x.status === 'running'
-                    ? run(x, t, x.endAt - t + 60_000, x.totalMs + 60_000)
-                    : run(x, t, 60_000, 60_000),
-                )
-              }
-              onReset={() =>
-                change(a.id, (x) => hold(x, x.seconds * 1000, x.seconds * 1000))
-              }
+              onReset={() => change(a.id, (x) => hold(x, x.seconds * 1000))}
               onRepeat={() =>
-                change(a.id, (x, t) =>
-                  run(x, t, x.seconds * 1000, x.seconds * 1000),
-                )
+                change(a.id, (x, t) => run(x, t, x.seconds * 1000))
               }
               onDismiss={() => dismiss(a.id)}
             />
@@ -281,15 +248,6 @@ export function Page() {
           onDelete={remove}
           onCancel={() => setDraft(null)}
         />
-      )}
-
-      {deleted && (
-        <div className="e-snack" role="status">
-          <span>Timer deleted</span>
-          <button className="e-text e-accent" onClick={undo}>
-            Undo
-          </button>
-        </div>
       )}
     </main>
   );

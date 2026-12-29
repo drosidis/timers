@@ -7,7 +7,6 @@ type Props = {
   now: number;
   onPause: () => void;
   onResume: () => void;
-  onAddMinute: () => void;
   onReset: () => void;
   onRepeat: () => void;
   onDismiss: () => void;
@@ -19,10 +18,10 @@ export function remainingMs(timer: ActiveTimer, now: number) {
 
 export function ActiveCard(props: Props) {
   const { timer, now } = props;
-  const left = Math.min(remainingMs(timer, now), timer.totalMs);
+  const left = Math.min(remainingMs(timer, now), timer.seconds * 1000);
   const done = timer.status === 'done';
   const paused = timer.status === 'paused';
-  const fraction = Math.max(0, left / timer.totalMs);
+  const fraction = Math.max(0, left / (timer.seconds * 1000));
   const time = done
     ? `−${clock(Math.max(0, Math.floor(-left / 1000)))}`
     : clock(Math.max(0, Math.ceil(left / 1000)));
@@ -52,15 +51,6 @@ export function ActiveCard(props: Props) {
       onClick={props.onPause}
     >
       <Icon name="pause" />
-    </button>
-  );
-  const plus = (
-    <button
-      className="e-round"
-      aria-label={`Add one minute to ${name}`}
-      onClick={props.onAddMinute}
-    >
-      +1:00
     </button>
   );
   const again =
@@ -93,7 +83,7 @@ export function ActiveCard(props: Props) {
       </div>
       <div className="e-row-controls">
         {!done && cancel}
-        {done || paused ? again : plus}
+        {again}
         {main}
       </div>
       <div className="e-bar" style={{ transform: `scaleX(${fraction})` }} />
