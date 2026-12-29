@@ -1,0 +1,41 @@
+.entry {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.entry small {
+  margin-left: 2px;
+  font-size: 1rem;
+}
+
+.entry .set {
+  color: var(--color-accent);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  max-width: 20rem;
+  margin: 0 auto;
+}
+
+.keys button {
+  display: grid;
+  place-items: center;
+  height: var(--touch);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 1.375rem;
+}
+
+.keys button:active {
+  background: var(--color-border);
+}

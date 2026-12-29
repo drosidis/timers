@@ -2,7 +2,9 @@
 
 Quiet count-down timers for the browser: dark, offline, and installable on an Android phone.
 
-Status: project setup only. The timers themselves aren't built yet.
+Save the times you use, start one with a single tap, and hear one short, quiet note at zero. Several timers can run at once, and they survive closing or reloading the app. Everything stays on the device.
+
+Keep the app open while a timer runs; it keeps the screen on. If you lock the phone or switch apps, the sound may be late or missing. How loud it is follows the phone's media volume.
 
 ## Develop
 
