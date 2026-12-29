@@ -1,0 +1,291 @@
+.shell.e-shell {
+  --e-fill: color-mix(in srgb, var(--color-accent) 28%, black);
+  padding: var(--space-1) var(--space-3) var(--space-4);
+  -webkit-tap-highlight-color: transparent;
+}
+.e-shell button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.e-shell button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.e-shell button:focus-visible,
+.e-name:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* The top right corner belongs to the prototype switcher. */
+.e-header {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-right: 48px;
+}
+.e-shell .e-text {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+}
+.e-shell .e-accent {
+  color: var(--color-accent);
+}
+
+/* Saved timers: the same rows as the running ones */
+.e-heading {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.e-empty {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+}
+.e-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.e-item {
+  display: flex;
+  height: 60px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.e-shell .e-edit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  color: var(--color-text-muted);
+}
+.e-edit svg {
+  width: 20px;
+  height: 20px;
+}
+.e-shell .e-go {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  text-align: left;
+}
+.e-shell .e-item button:active {
+  background: var(--color-border);
+}
+.e-shell .e-item button:focus-visible {
+  outline-offset: -2px;
+}
+.e-go .e-time {
+  font-size: 1.5rem;
+}
+.e-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  color: var(--color-accent);
+}
+
+/* Time entry */
+.e-entry {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.e-entry small {
+  margin-left: 2px;
+  font-size: 1rem;
+}
+.e-entry .e-set {
+  color: var(--color-accent);
+}
+.e-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 20rem;
+  margin: 0 auto;
+}
+.e-shell .e-keys button {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  border-radius: 25px;
+  background: var(--color-surface);
+  font-size: 1.375rem;
+}
+.e-shell .e-keys button:active {
+  background: var(--color-border);
+}
+/* Active timers */
+.e-active {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.e-time {
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.e-done .e-time {
+  color: var(--color-accent);
+}
+.e-paused .e-time {
+  color: var(--color-text-muted);
+}
+.e-shell .e-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 24px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+.e-shell .e-round.e-main {
+  background: var(--e-fill);
+}
+.e-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.e-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.e-row-text .e-time {
+  font-size: 2rem;
+}
+.e-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.e-row-controls {
+  display: flex;
+  gap: var(--space-1);
+}
+.e-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+.e-shell .e-another {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 52px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 26px;
+}
+
+/* Left alone: only the time stays readable. */
+.e-fades,
+.e-header,
+.e-row-controls {
+  transition: opacity 0.4s;
+}
+.e-dim .e-fades,
+.e-dim .e-header,
+.e-dim .e-row-controls {
+  opacity: 0.3;
+  transition-duration: 3s;
+}
+
+/* Editor */
+.e-sheet {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: auto;
+  color: var(--color-text);
+  background: #0a0806;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+.e-sheet::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+.e-sheet-body {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+.e-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.e-sheet-head strong {
+  font-weight: 500;
+}
+.e-name {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.e-name::placeholder {
+  color: var(--color-text-muted);
+}
+.e-sheet .e-delete {
+  display: block;
+  margin: var(--space-2) auto 0;
+}
+.e-snack {
+  position: fixed;
+  inset: auto 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 2 * var(--space-3));
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}

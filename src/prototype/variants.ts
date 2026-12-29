@@ -7,6 +7,8 @@ import { Page as PageC } from './c/Page';
 import modelC from './c/model.ts?raw';
 import { Page as PageD } from './d/Page';
 import modelD from './d/model.ts?raw';
+import { Page as PageE } from './e/Page';
+import modelE from './e/model.ts?raw';
 
 export type Variant = {
   letter: string; // never reused, even after a variant is dropped
@@ -48,5 +50,13 @@ export const variants: Variant[] = [
       'One row per timer with delete and play/stop. The running row turns green; Add another opens a sheet with wheels.',
     Page: PageD,
     modelSource: modelD,
+  },
+  {
+    letter: 'E',
+    name: 'Rows with a pencil',
+    summary:
+      'B without modes: every timer is a row. Tap it to start, tap its pencil to change it. One sheet adds, edits and deletes.',
+    Page: PageE,
+    modelSource: modelE,
   },
 ];
