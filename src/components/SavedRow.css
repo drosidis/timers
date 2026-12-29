@@ -1,0 +1,52 @@
+.saved-row {
+  display: flex;
+  height: 3.75rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.saved-row button:active {
+  background: var(--color-border);
+}
+
+.saved-row button:focus-visible {
+  outline-offset: -2px;
+}
+
+.saved-row .edit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  color: var(--color-text-muted);
+}
+
+.saved-row .edit svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.saved-row .start {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  text-align: left;
+}
+
+.saved-row .time {
+  font-size: 1.5rem;
+}
+
+.saved-row .play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--color-accent);
+}

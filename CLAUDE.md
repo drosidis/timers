@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-A single-page count-down timer app: start a timer for a set time or with one click from a saved list, and hear a short, discreet sound at zero. It must work offline, install on Android as a PWA, and be comfortable to look at in the dark. Only the empty app shell exists so far.
+A single-page count-down timer app: start a timer for a set time or with one click from a saved list, and hear a short, discreet sound at zero. It must work offline, install on Android as a PWA, and be comfortable to look at in the dark.
 
 ## Common commands
 
@@ -18,7 +18,9 @@ A single-page count-down timer app: start a timer for a set time or with one cli
 - **Base path:** the app is served under `/timers/`. In code, import assets or use `import.meta.env.BASE_URL`; never hard-code a path from `/`.
 - **Theme:** dark only. Colours and spacing are CSS variables in `src/styles/theme.css`; use them instead of literal values. Keep everything dim and warm: no bright white, no blue, no flashes.
 - **Timing (ADR-0001):** browsers throttle background pages, so work out the remaining time from a stored end time, never by counting ticks. Keep timer logic apart from React and browser APIs.
-- **Storage (ADR-0002):** `localStorage`, with keys prefixed `timers:` because the domain is shared with other pages.
+- **Code layout:** `src/timers/` is the plain timer logic (no React or browser APIs; the current time is passed in), with its time limits in `limits.ts`. `src/device/` holds the browser features: storage, sound, wake lock, fading. `src/useTimers.ts` connects the two to React; `src/App.tsx` and `src/components/` are the screen, with one CSS file per component.
+- **When nobody is watching (ADR-0003):** active timers survive a reload, the note plays only within 5 seconds of zero, finished timers go after 1 hour, and the screen stays on only while a timer runs. Every change to the active timers goes through `advance()`, on load and on each tick alike.
+- **Storage (ADR-0002):** `localStorage`, with keys prefixed `timers:` because the domain is shared with other pages: `timers:saved` for the saved list, `timers:active` for running, paused and finished timers. Write on changes, never on ticks, and check the shape when reading.
 - **Icons:** the PNGs in `public/` are generated from `public/icon.svg` with `npx @vite-pwa/assets-generator` (settings in `pwa-assets.config.js`).
 - **Deployment:** `.github/workflows/ci.yml` checks every pull request, and deploys `main` to GitHub Pages when the checks pass.
 
