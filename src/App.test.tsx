@@ -10,7 +10,10 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
+/** Called with the frequency of each tone that is started. */
 const notes = vi.fn();
+/** Called when a sound is cut short. */
+const silenced = vi.fn();
 let audioState: AudioContextState;
 
 class FakeAudioContext {
@@ -24,9 +27,9 @@ class FakeAudioContext {
   }
   createOscillator() {
     const node = {
-      frequency: {},
+      frequency: { value: 0 },
       connect: (next: unknown) => next,
-      start: notes,
+      start: () => notes(node.frequency.value),
       stop: () => {},
     };
     return node;
@@ -36,6 +39,7 @@ class FakeAudioContext {
       gain: {
         setValueAtTime: () => {},
         exponentialRampToValueAtTime: () => {},
+        linearRampToValueAtTime: silenced,
       },
       connect: (next: unknown) => next,
     };
@@ -57,6 +61,7 @@ beforeEach(() => {
   vi.stubGlobal('scrollTo', () => {});
   audioState = 'running';
   notes.mockClear();
+  silenced.mockClear();
   localStorage.clear();
   history.replaceState(null, '', '/');
 });
@@ -226,6 +231,80 @@ test('adds, edits and deletes a timer, and remembers it', () => {
   tap('Edit 1:30 Test');
   tap('Delete timer');
   expect(savedLabels()).toEqual(['Start 2:00', 'Start 5:00', 'Start 10:00']);
+});
+
+const chooseSound = (name: string) =>
+  // Audio may need a moment to start, so the sound comes just after the tap.
+  act(async () => {
+    fireEvent.click(screen.getByRole('radio', { name }));
+  });
+const chosenSound = () =>
+  screen.getAllByRole<HTMLInputElement>('radio').find((radio) => radio.checked)
+    ?.labels?.[0]?.textContent;
+
+test('a timer keeps the sound chosen for it, and plays it at zero', async () => {
+  const { unmount } = open();
+  tap('Add timer');
+  expect(chosenSound()).toBe('Note');
+  await chooseSound('Chime');
+  expect(chosenSound()).toBe('Chime');
+  tap('1');
+  tap('0');
+  tap('Save');
+
+  unmount();
+  open();
+  tap('Edit 0:10');
+  expect(chosenSound()).toBe('Chime');
+  tap('Cancel');
+  notes.mockClear();
+  tap('Start 0:10');
+  wait(1000);
+  tap('Pause 0:10 timer');
+  tap('Resume 0:10 timer');
+  wait(10_000);
+  expect(notes.mock.calls).toEqual([[660], [880]]);
+});
+
+test('a tapped sound plays, also again, until another one or the end of the sheet', async () => {
+  open();
+  tap('Add timer');
+  await chooseSound('Note');
+  await chooseSound('Note');
+  expect(notes.mock.calls).toEqual([[620], [620]]);
+  expect(silenced).toHaveBeenCalledTimes(1);
+  await chooseSound('Bowl');
+  expect(silenced).toHaveBeenCalledTimes(2);
+  tap('Cancel');
+  expect(silenced).toHaveBeenCalledTimes(3);
+});
+
+test.each(['Stop', 'Repeat'])(
+  '%s ends the sound of that timer only',
+  (name) => {
+    open();
+    tap('Start 5:00');
+    wait(180_000);
+    tap('Start 2:00');
+    wait(121_000);
+    // Both end at once, and the upper one, 2:00, gives the sound.
+    expect(notes).toHaveBeenCalledTimes(1);
+    tap(`${name} 5:00 timer`);
+    expect(silenced).not.toHaveBeenCalled();
+    wait(1000);
+    tap(`${name} 2:00 timer`);
+    expect(silenced).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('cancelling a timer at the very end leaves no sound behind', () => {
+  open();
+  tap('Start 2:00');
+  wait(119_900);
+  vi.setSystemTime(Date.now() + 100);
+  tap('Cancel 2:00 timer');
+  expect(activeRows()).toEqual([]);
+  expect(silenced).toHaveBeenCalledTimes(notes.mock.calls.length);
 });
 
 test('cancelling the sheet changes nothing', () => {

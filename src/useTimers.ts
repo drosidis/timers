@@ -1,6 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { newId } from './device/newId';
-import { playNote, unlockSound } from './device/sound';
+import { playSound, stopSound, unlockSound } from './device/sound';
 import {
   loadActive,
   loadSaved,
@@ -42,7 +42,8 @@ export function useTimers() {
     change: (timers: ActiveTimer[]) => ActiveTimer[] = (timers) => timers,
   ) {
     const advanced = advance(latest.current, now);
-    if (advanced.playNote) playNote();
+    const { toSound } = advanced;
+    if (toSound) playSound(toSound.soundId, toSound.id);
     const next = change(advanced.timers);
     setNow(now);
     if (next === latest.current) return;
@@ -105,7 +106,7 @@ export function useTimers() {
     start(timer: SavedTimer): boolean {
       const now = Date.now();
       if (isStrayTap(now)) return false;
-      unlockSound();
+      void unlockSound();
       const id = newId();
       lastMove.current = now;
       changeActive(now, (timers) => [start(timer, id, now), ...timers]);
@@ -115,17 +116,18 @@ export function useTimers() {
       changeOne(id, pause);
     },
     resume(id: string) {
-      unlockSound();
+      void unlockSound();
       changeOne(id, resume);
     },
     reset(id: string) {
       changeOne(id, reset);
     },
     repeat(id: string) {
-      unlockSound();
+      void unlockSound();
       const now = Date.now();
       if (isStrayTap(now, id)) return;
       changeOne(id, repeat);
+      stopSound(id);
       lastMove.current = now;
     },
     dismiss(id: string) {
@@ -133,10 +135,12 @@ export function useTimers() {
       if (isStrayTap(now, id)) return;
       lastMove.current = now;
       changeActive(now, (timers) => remove(timers, id));
+      // Last, because the change can find that the timer just ended and play its sound.
+      stopSound(id);
     },
 
-    save({ id, name, seconds }: Draft) {
-      const timer = { id: id ?? newId(), name, seconds };
+    save({ id, ...rest }: Draft) {
+      const timer = { id: id ?? newId(), ...rest };
       changeSaved(
         id
           ? saved.map((other) => (other.id === id ? timer : other))

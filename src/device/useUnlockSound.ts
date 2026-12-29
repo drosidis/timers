@@ -11,7 +11,7 @@ const events = ['pointerup', 'keydown'] as const;
 export function useUnlockSound(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    unlockSound();
+    void unlockSound();
     for (const event of events) window.addEventListener(event, unlockSound);
     return () => {
       for (const event of events)

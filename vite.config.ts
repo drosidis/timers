@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'Timers',
         short_name: 'Timers',
-        description: 'Quiet count-down timers',
+        description: 'Count-down timers',
         display: 'standalone',
         background_color: '#000000',
         theme_color: '#000000',

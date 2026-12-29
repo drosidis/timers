@@ -10,6 +10,7 @@ import { useSettingsPage } from './device/useSettingsPage';
 import { useTheme } from './device/useTheme';
 import { useUnlockSound } from './device/useUnlockSound';
 import { useWakeLock } from './device/useWakeLock';
+import { defaultSound } from './sounds';
 import { FADE_AFTER_MS } from './timers/limits';
 import { useTimers, type Draft } from './useTimers';
 
@@ -96,7 +97,9 @@ export function App() {
         </ul>
         <button
           className="add"
-          onClick={() => setDraft({ name: '', seconds: 0 })}
+          onClick={() =>
+            setDraft({ name: '', seconds: 0, soundId: defaultSound.id })
+          }
         >
           <Icon name="add" /> Add timer
         </button>
