@@ -1,15 +1,13 @@
-/* Dark only, for use at night: true black, warm and dim, no blue or bright white. */
+/*
+ * The core colours of Ember, the default theme: true black, warm and dim, for use
+ * at night. The app sets the chosen theme's colours on <html>; see src/themes.ts.
+ */
 :root {
   color-scheme: dark;
 
   --color-bg: #000000;
-  --color-surface: #14100c;
-  --color-border: #2c231b;
   --color-text: #b8a48f;
-  --color-text-muted: #85735f;
   --color-accent: #b9793f;
-  --color-accent-fill: #342212;
-  --color-sheet: #0a0806;
   --color-backdrop: rgb(0 0 0 / 0.75);
 
   --space-1: 0.25rem;
@@ -23,4 +21,31 @@
   --radius-pill: 999px;
   --touch: 3rem;
   --font: system-ui, sans-serif;
+}
+
+/* Not `light-dark()`: the build rewrites it so that it ignores this attribute. */
+:root[data-scheme='light'] {
+  color-scheme: light;
+  --color-backdrop: rgb(0 0 0 / 0.4);
+}
+
+/*
+ * The rest is mixed from the core colours. An element with its own core colours
+ * needs the class `themed` to mix them again.
+ */
+:root,
+.themed {
+  --color-text-muted: color-mix(
+    in srgb,
+    var(--color-text) 75%,
+    var(--color-bg)
+  );
+  --color-border: color-mix(in srgb, var(--color-text) 22%, var(--color-bg));
+  --color-surface: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
+  --color-sheet: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+  --color-accent-fill: color-mix(
+    in srgb,
+    var(--color-accent) 28%,
+    var(--color-bg)
+  );
 }

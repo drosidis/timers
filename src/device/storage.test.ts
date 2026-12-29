@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ActiveTimer } from '../timers/model';
 import { advance } from '../timers/timers';
-import { loadActive, loadSaved, storeActive, storeSaved } from './storage';
+import {
+  loadActive,
+  loadSaved,
+  loadThemeId,
+  storeActive,
+  storeSaved,
+  storeThemeId,
+} from './storage';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -38,6 +45,24 @@ test.each(['not json', '{}', '[1]', '[{"id":"a","name":"","seconds":"5"}]'])(
   },
 );
 
+test('the chosen theme comes back after a reload', () => {
+  storeThemeId('paper');
+  expect(localStorage.getItem('timers:theme')).toBe('"paper"');
+  expect(loadThemeId()).toBe('paper');
+});
+
+test('without a chosen theme it is Ember', () => {
+  expect(loadThemeId()).toBe('ember');
+});
+
+test.each(['paper', '"neon"', 'null', '["paper"]', '{"id":"paper"}'])(
+  'unreadable theme data gives Ember: %s',
+  (data) => {
+    localStorage.setItem('timers:theme', data);
+    expect(loadThemeId()).toBe('ember');
+  },
+);
+
 test('storage that throws is ignored', () => {
   const blocked = () => {
     throw new DOMException('blocked', 'SecurityError');
@@ -46,8 +71,10 @@ test('storage that throws is ignored', () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
   expect(() => storeSaved([])).not.toThrow();
   expect(() => storeActive([])).not.toThrow();
+  expect(() => storeThemeId('paper')).not.toThrow();
   expect(loadSaved()).toHaveLength(3);
   expect(loadActive()).toEqual([]);
+  expect(loadThemeId()).toBe('ember');
 });
 
 test('running, paused and ended timers come back after a reload', () => {
